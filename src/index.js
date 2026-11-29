@@ -92,7 +92,7 @@ export default {
       if (path === "/admin/schedule" && request.method === "POST") {
       const body = await request.json();
       const startAt = body.startAt;
-      const title = body.title || "JRF WALLAH Soil Science Test";
+      const title = body.title || "AGRIVEDA Soil Science Test";
       const topics = body.topics || "ICAR JRF Soil Science";
         if (!startAt || !Number.isFinite(Date.parse(startAt))) {
           return reply({ ok: false, error: "Invalid startAt date" }, 400);
@@ -418,7 +418,7 @@ export class QuizEngine extends DurableObject {
         await tg(this.env, "sendMessage", {
           chat_id: chatId,
           text:
-            "👋 Welcome to JRF WALLAH Practice Mode!\n\n" +
+            "👋 Welcome to AGRIVEDA Practice Mode!\n\n" +
 "You can attempt completed quizzes here at any time.\n\n" +
 "📚 Send /practice to view available quizzes."
         });
@@ -576,7 +576,7 @@ export class QuizEngine extends DurableObject {
         const text = quizzes.length
           ? "📚 Completed Quizzes:\n\n" +
             quizzes.map((q, i) =>
-              `${i + 1}. ${q.title || "JRF WALLAH Quiz"}`
+              `${i + 1}. ${q.title || "AGRIVEDA Quiz"}`
             ).join("\n") +
             "\n\nTo select a quiz, send /practice 1, /practice 2, etc."
           : "No completed quizzes are available yet. Completed quizzes will appear here."
@@ -771,7 +771,7 @@ export class QuizEngine extends DurableObject {
 
         
         await this.sendGroupMessage(
-          `🌿 JRF WALLAH 🌿\n` +
+          `🌿 AGRIVEDA 🌿\n` +
           `━━━━━━━━━━━━━━━━━━\n` +
           `🏆 SOIL SCIENCE | GRAND TEST ALERT\n\n` +
           `🎯 ${state.title}\n\n` +
@@ -783,7 +783,7 @@ export class QuizEngine extends DurableObject {
           `━━━━━━━━━━━━━━━━━━\n` +
           `⏳ TEST STARTS IN 5 MINUTES!\n` +
           `🔥 Get ready. Give your best!\n` +
-          `💪 ALL THE BEST, JRF WALLAH FAMILY!`
+          `💪 ALL THE BEST, AGRIVEDA FAMILY!`
         );
 
 
@@ -916,7 +916,7 @@ await this.publishLeaderboard(state);
     const champion = users[0];
 
     await this.sendGroupMessage(
-      `🏆🌟 JRF WALLAH CHAMPION 🌟🏆\n` +
+      `🏆🌟 AGRIVEDA CHAMPION 🌟🏆\n` +
       `━━━━━━━━━━━━━━━━━━\n\n` +
       `🥇 CHAMPION OF THE TEST\n\n` +
       `👑 ${champion.name}\n\n` +
@@ -928,11 +928,11 @@ await this.publishLeaderboard(state);
       `➖ Unanswered: ${champion.unanswered}\n\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `🎉 CONGRATULATIONS, CHAMPION!\n` +
-      `💚 JRF WALLAH FAMILY IS PROUD OF YOU!`
+      `💚 AGRIVEDA FAMILY IS PROUD OF YOU!`
     );
 
     const header =
-      `🏆 JRF WALLAH | FINAL RESULT 🏆\n` +
+      `🏆 AGRIVEDA | FINAL RESULT 🏆\n` +
       `📚 ${state.title}\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `📝 Total Questions: ${total}\n` +
