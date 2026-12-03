@@ -303,10 +303,11 @@ export class QuizEngine extends DurableObject {
       }
 
       return {
-        question: q.question,
-        options,
-        answer: q.answer
-      };
+  question: q.question,
+  options,
+  answer: q.answer,
+  type: q.type === "match" ? "match" : "mcq"
+};
     });
   }
 
@@ -331,7 +332,7 @@ export class QuizEngine extends DurableObject {
     );
   }
 }
-
+    const duration = q.type === "match" ? 50 : 30;
     const message = await tg(this.env, "sendPoll", {
       chat_id: this.env.GROUP_CHAT_ID,
       question: q.question,
@@ -339,7 +340,7 @@ export class QuizEngine extends DurableObject {
       type: "quiz",
       correct_option_id: q.answer,
       is_anonymous: false,
-      open_period: 30
+      open_period: duration
     });
 
     state.pollMap[message.poll.id] = index;
@@ -349,8 +350,8 @@ export class QuizEngine extends DurableObject {
 
     await this.putState(state);
 
-    // Schedule the next question 30 seconds after this poll is sent.
-    await this.ctx.storage.setAlarm(Date.now() + 30000);
+    // Schedule the next question according to question type.
+await this.ctx.storage.setAlarm(Date.now() + duration * 1000);
   }
 
   async fetch(request) {
@@ -966,7 +967,7 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
           `🎯 ${state.title}\n\n` +
           `📅 Start Time: ${startTime} IST\n` +
           `📝 Total Questions: ${state.questions.length}\n` +
-          `⏱️ Time: 30 seconds per question\n` +
+          `⏱️ Time: 30 sec (MCQ) | 50 sec (Match the List)\n` +
           `📊 Marking: +4 Correct | -1 Wrong | 0 Unanswered\n\n` +
           `📚 TOPICS COVERED\n${state.topics}\n\n` +
           `━━━━━━━━━━━━━━━━━━\n` +
@@ -984,7 +985,7 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
 
       if (state.status === "scheduled" && state.notified) {
         await this.sendGroupMessage(
-          `🚀 ${state.title} STARTED!\n\n50 questions | 30 seconds each.\nAll the best!`
+          `🚀 ${state.title} STARTED!\n\n30 sec MCQ | 50 sec Match the List.\nAll the best!`
         );
 
         await this.sendQuestion(state, 0);
