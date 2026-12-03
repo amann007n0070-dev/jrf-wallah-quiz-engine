@@ -20,7 +20,22 @@ async function tg(env, method, payload) {
 }
 
 const clean = value => String(value ?? "").replace(/[\r\n]/g, " ").slice(0, 200);
+const topicToken = value => {
+  let hash = 2166136261;
+  for (const char of String(value)) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+};
 
+const quizToken = quiz =>
+  String(quiz.id || topicToken(
+    `${quiz.title || ""}|${quiz.finishedAt || ""}|${(quiz.questions || []).length}`
+  ));
+
+const buttonLabel = (prefix, value) =>
+  prefix + Array.from(String(value || "")).slice(0, 58).join("");
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -362,7 +377,12 @@ export class QuizEngine extends DurableObject {
       const chatId = query.message?.chat?.id;
       const messageId = query.message?.message_id;
 
-      if (!userId || !chatId || query.message?.chat?.type !== "private") {
+      if (
+  !userId ||
+  !chatId ||
+  String(chatId) !== userId ||
+  query.message?.chat?.type !== "private"
+) {
         await tg(this.env, "answerCallbackQuery", {
           callback_query_id: query.id,
           text: "Please use Practice Library in private chat."
@@ -377,9 +397,9 @@ export class QuizEngine extends DurableObject {
       const getTopic = q => String(q.topics || "").trim() || fallback;
 
       if (data.startsWith("pt:")) {
-        const topicIndex = Number(data.slice(3));
+        const topicKey = data.slice(3);
         const topics = [...new Set(quizzes.map(getTopic))];
-        const selectedTopic = topics[topicIndex];
+        const selectedTopic = topics.find(topic => topicToken(topic) === topicKey);
 
         if (!selectedTopic) {
           await tg(this.env, "answerCallbackQuery", {
@@ -390,8 +410,7 @@ export class QuizEngine extends DurableObject {
         }
 
         const matching = quizzes
-          .map((quiz, index) => ({ quiz, index }))
-          .filter(item => getTopic(item.quiz) === selectedTopic);
+  .filter(quiz => getTopic(quiz) === selectedTopic);
 
         await tg(this.env, "answerCallbackQuery", {
           callback_query_id: query.id
@@ -403,10 +422,10 @@ export class QuizEngine extends DurableObject {
           text: `📖 ${selectedTopic}\n\nSelect a quiz:`,
           reply_markup: {
             inline_keyboard: [
-              ...matching.map(item => [{
-                text: `📝 ${item.quiz.title || "AGRIVEDA Quiz"}`,
-                callback_data: `pq:${item.index}`
-              }]),
+              ...matching.map(quiz => [{
+  text: buttonLabel("📝 ", quiz.title || "AGRIVEDA Quiz"),
+  callback_data: `pq:${quizToken(quiz)}`
+}]),
               [{
                 text: "⬅️ Back to Topics",
                 callback_data: "pm"
@@ -430,10 +449,10 @@ export class QuizEngine extends DurableObject {
           message_id: messageId,
           text: "📚 AGRIVEDA PRACTICE LIBRARY\n\nSelect a topic:",
           reply_markup: {
-            inline_keyboard: topics.map((topic, i) => [{
-              text: `📖 ${topic}`,
-              callback_data: `pt:${i}`
-            }])
+            inline_keyboard: topics.map(topic => [{
+  text: buttonLabel("📖 ", topic),
+  callback_data: `pt:${topicToken(topic)}`
+}])
           }
         });
 
@@ -441,8 +460,8 @@ export class QuizEngine extends DurableObject {
       }
 
       if (data.startsWith("pq:")) {
-        const quizIndex = Number(data.slice(3));
-        const quiz = quizzes[quizIndex];
+        const selectedQuizKey = data.slice(3);
+const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
 
         if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) {
           await tg(this.env, "answerCallbackQuery", {
@@ -566,9 +585,10 @@ export class QuizEngine extends DurableObject {
       if (!chatId || !command) {
         return reply({ ok: true, ignored: true });
       }
+      const isPracticeMenu = /^\/practice(?:@\w+)?$/.test(command);
             if (
         message.chat?.type !== "private" &&
-        (command === "/start" || command === "/practice")
+        (command === "/start" || isPracticeMenu)
       ) {
         return reply({ ok: true, ignored: true });
       }
@@ -727,7 +747,7 @@ export class QuizEngine extends DurableObject {
         return reply({ ok: true, practiceCompleted: true });
       }
 
-            if (command === "/practice") {
+            if (isPracticeMenu) {
         const quizzes =
           (await this.ctx.storage.get("completedQuizzes")) || [];
 
@@ -748,10 +768,10 @@ export class QuizEngine extends DurableObject {
           chat_id: chatId,
           text: "📚 AGRIVEDA PRACTICE LIBRARY\n\nSelect a topic:",
           reply_markup: {
-            inline_keyboard: topics.map((topic, i) => [{
-              text: `📖 ${topic}`,
-              callback_data: `pt:${i}`
-            }])
+            inline_keyboard: topics.map(topic => [{
+  text: buttonLabel("📖 ", topic),
+  callback_data: `pt:${topicToken(topic)}`
+}])
           }
         });
       }
