@@ -58,7 +58,13 @@ export default {
           body: JSON.stringify(update.message)
         });
       }
-
+            if (update.callback_query) {
+        await stub.fetch("https://quiz.internal/callback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(update.callback_query)
+        });
+      }
       return new Response("OK");
     }
 
@@ -83,7 +89,7 @@ export default {
         const result = await tg(env, "setWebhook", {
           url: `${url.origin}/telegram-webhook`,
           secret_token: env.TELEGRAM_WEBHOOK_SECRET,
-          allowed_updates: ["poll_answer", "message"],
+          allowed_updates: ["poll_answer", "message", "callback_query"],
           drop_pending_updates: false
         });
         return reply({ ok: true, webhook: result });
@@ -189,7 +195,7 @@ export default {
         const result = await tg(env, "setWebhook", {
           url: "https://jrf-wallah-telegram.amann007n0070.workers.dev/",
           secret_token: env.TELEGRAM_WEBHOOK_SECRET,
-          allowed_updates: ["poll_answer", "message"],
+          allowed_updates: ["poll_answer", "message", "callback_query"],
           drop_pending_updates: false
         });
 
@@ -349,7 +355,159 @@ export class QuizEngine extends DurableObject {
     }, 502);
   }
 }
+      if (url.pathname === "/callback" && request.method === "POST") {
+      const query = await request.json();
+      const data = String(query.data || "");
+      const userId = String(query.from?.id || "");
+      const chatId = query.message?.chat?.id;
+      const messageId = query.message?.message_id;
 
+      if (!userId || !chatId || query.message?.chat?.type !== "private") {
+        await tg(this.env, "answerCallbackQuery", {
+          callback_query_id: query.id,
+          text: "Please use Practice Library in private chat."
+        });
+        return reply({ ok: true });
+      }
+
+      const quizzes =
+        (await this.ctx.storage.get("completedQuizzes")) || [];
+
+      const fallback = "Earlier Quizzes (Topic Not Saved)";
+      const getTopic = q => String(q.topics || "").trim() || fallback;
+
+      if (data.startsWith("pt:")) {
+        const topicIndex = Number(data.slice(3));
+        const topics = [...new Set(quizzes.map(getTopic))];
+        const selectedTopic = topics[topicIndex];
+
+        if (!selectedTopic) {
+          await tg(this.env, "answerCallbackQuery", {
+            callback_query_id: query.id,
+            text: "Topic not found."
+          });
+          return reply({ ok: true });
+        }
+
+        const matching = quizzes
+          .map((quiz, index) => ({ quiz, index }))
+          .filter(item => getTopic(item.quiz) === selectedTopic);
+
+        await tg(this.env, "answerCallbackQuery", {
+          callback_query_id: query.id
+        });
+
+        await tg(this.env, "editMessageText", {
+          chat_id: chatId,
+          message_id: messageId,
+          text: `📖 ${selectedTopic}\n\nSelect a quiz:`,
+          reply_markup: {
+            inline_keyboard: [
+              ...matching.map(item => [{
+                text: `📝 ${item.quiz.title || "AGRIVEDA Quiz"}`,
+                callback_data: `pq:${item.index}`
+              }]),
+              [{
+                text: "⬅️ Back to Topics",
+                callback_data: "pm"
+              }]
+            ]
+          }
+        });
+
+        return reply({ ok: true });
+      }
+
+      if (data === "pm") {
+        const topics = [...new Set(quizzes.map(getTopic))];
+
+        await tg(this.env, "answerCallbackQuery", {
+          callback_query_id: query.id
+        });
+
+        await tg(this.env, "editMessageText", {
+          chat_id: chatId,
+          message_id: messageId,
+          text: "📚 AGRIVEDA PRACTICE LIBRARY\n\nSelect a topic:",
+          reply_markup: {
+            inline_keyboard: topics.map((topic, i) => [{
+              text: `📖 ${topic}`,
+              callback_data: `pt:${i}`
+            }])
+          }
+        });
+
+        return reply({ ok: true });
+      }
+
+      if (data.startsWith("pq:")) {
+        const quizIndex = Number(data.slice(3));
+        const quiz = quizzes[quizIndex];
+
+        if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) {
+          await tg(this.env, "answerCallbackQuery", {
+            callback_query_id: query.id,
+            text: "Quiz not available."
+          });
+          return reply({ ok: true });
+        }
+
+        const sessions =
+          (await this.ctx.storage.get("practiceSessions")) || {};
+
+        if (sessions[userId]?.status === "running") {
+          await tg(this.env, "answerCallbackQuery", {
+            callback_query_id: query.id,
+            text: "Complete your active practice quiz first."
+          });
+          return reply({ ok: true });
+        }
+
+        await tg(this.env, "answerCallbackQuery", {
+          callback_query_id: query.id,
+          text: "Starting your practice quiz..."
+        });
+
+        const q = quiz.questions[0];
+
+        const poll = await tg(this.env, "sendPoll", {
+          chat_id: chatId,
+          question: `📚 ${quiz.title}\nQ1/${quiz.questions.length}\n\n${q.question}`,
+          options: q.options.map(text => ({ text })),
+          type: "quiz",
+          correct_option_id: q.answer,
+          is_anonymous: false
+        });
+
+        sessions[userId] = {
+          status: "running",
+          quizId: quiz.id,
+          title: quiz.title,
+          questions: quiz.questions,
+          currentIndex: 0,
+          currentPollId: poll.poll.id,
+          correct: 0,
+          wrong: 0,
+          unanswered: 0
+        };
+
+        const practicePollMap =
+          (await this.ctx.storage.get("practicePollMap")) || {};
+
+        practicePollMap[poll.poll.id] = userId;
+
+        await this.ctx.storage.put("practiceSessions", sessions);
+        await this.ctx.storage.put("practicePollMap", practicePollMap);
+
+        return reply({ ok: true, practiceStarted: true });
+      }
+
+      await tg(this.env, "answerCallbackQuery", {
+        callback_query_id: query.id
+      });
+
+      return reply({ ok: true });
+    }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const current = await this.getState();
 
@@ -569,21 +727,32 @@ export class QuizEngine extends DurableObject {
         return reply({ ok: true, practiceCompleted: true });
       }
 
-      if (command === "/practice") {
+            if (command === "/practice") {
         const quizzes =
           (await this.ctx.storage.get("completedQuizzes")) || [];
 
-        const text = quizzes.length
-          ? "📚 Completed Quizzes:\n\n" +
-            quizzes.map((q, i) =>
-              `${i + 1}. ${q.title || "AGRIVEDA Quiz"}`
-            ).join("\n") +
-            "\n\nTo select a quiz, send /practice 1, /practice 2, etc."
-          : "No completed quizzes are available yet. Completed quizzes will appear here."
+        if (!quizzes.length) {
+          await tg(this.env, "sendMessage", {
+            chat_id: chatId,
+            text: "📚 No completed quizzes available yet."
+          });
+          return reply({ ok: true });
+        }
+
+        const fallback = "Earlier Quizzes (Topic Not Saved)";
+        const topics = [...new Set(
+          quizzes.map(q => String(q.topics || "").trim() || fallback)
+        )];
 
         await tg(this.env, "sendMessage", {
           chat_id: chatId,
-          text
+          text: "📚 AGRIVEDA PRACTICE LIBRARY\n\nSelect a topic:",
+          reply_markup: {
+            inline_keyboard: topics.map((topic, i) => [{
+              text: `📖 ${topic}`,
+              callback_data: `pt:${i}`
+            }])
+          }
         });
       }
 
@@ -816,6 +985,7 @@ export class QuizEngine extends DurableObject {
 completedQuizzes.unshift({
   id: String(Date.now()),
   title: state.title || "Completed Quiz",
+  topics: state.topics || "",
   questions: state.questions,
   finishedAt: new Date().toISOString()
 });
