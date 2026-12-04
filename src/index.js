@@ -1113,10 +1113,11 @@ await this.publishLeaderboard(state);
 
     const champion = users[0];
 
+   
     await this.sendGroupMessage(
-      `🏆🌟 AGRIVEDA CHAMPION 🌟🏆\n` +
+      `🏆🌟 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝 🌟🏆\n` +
       `━━━━━━━━━━━━━━━━━━\n\n` +
-      `🥇 CHAMPION OF THE TEST\n\n` +
+      `🥇 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝 𝓞𝓕 𝓣𝓗𝓔 𝓣𝓔𝓢𝓣\n\n` +
       `👑 ${champion.name}\n\n` +
       `🏅 RANK: 1st\n` +
       `📚 ${state.title}\n` +
@@ -1125,9 +1126,10 @@ await this.publishLeaderboard(state);
       `❌ Wrong: ${champion.wrong}\n` +
       `➖ Unanswered: ${champion.unanswered}\n\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
-      `🎉 CONGRATULATIONS, CHAMPION!\n` +
-      `💚 AGRIVEDA FAMILY IS PROUD OF YOU!`
+      `🎉 𝓒𝓞𝓝𝓖𝓡𝓐𝓣𝓤𝓛𝓐𝓣𝓘𝓞𝓝𝓢, 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝!\n` +
+      `💚 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 𝓕𝓐𝓜𝓘𝓛𝓨 𝓘𝓢 𝓟𝓡𝓞𝓤𝓓 𝓞𝓕 𝓨𝓞𝓤!`
     );
+
 
     const header =
       `🏆 AGRIVEDA | FINAL RESULT 🏆\n` +
