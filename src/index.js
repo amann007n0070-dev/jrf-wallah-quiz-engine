@@ -987,9 +987,13 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
       }
 
       if (state.status === "scheduled" && state.notified) {
+        
         await this.sendGroupMessage(
-          `🚀 ${state.title} STARTED!\n\n30 sec MCQ | 50 sec Match the List.\nAll the best!`
+          `🚀 ${state.title} 𝓢𝓣𝓐𝓡𝓣𝓔𝓓!\n\n` +
+          `⏱️ 30 sec MCQ | 50 sec Match the List.\n` +
+          `🏛️ 𝓐𝓛𝓛 𝓣𝓗𝓔 𝓑𝓔𝓢𝓣!`
         );
+
 
         await this.sendQuestion(state, 0);
         return;
