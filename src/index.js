@@ -1131,8 +1131,8 @@ await this.publishLeaderboard(state);
     );
 
 
-    const header =
-      `🏆 AGRIVEDA | FINAL RESULT 🏆\n` +
+        const header =
+      `🏆 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 | 𝓕𝓘𝓝𝓐𝓛 𝓡𝓔𝓢𝓤𝓛𝓣 🏆\n` +
       `📚 ${state.title}\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
       `📝 Total Questions: ${total}\n` +
@@ -1144,7 +1144,7 @@ await this.publishLeaderboard(state);
 
     users.forEach((user, index) => {
       const entry =
-        `${index === 0 ? "🥇 1st RANK | CHAMPION" : `${index + 1}. RANK`}\n` +
+        `${index === 0 ? "🥇 1st 𝓡𝓐𝓝𝓚 | 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝" : `${index + 1}. 𝓡𝓐𝓝𝓚`}\n` +
         `👤 ${user.name}\n` +
         `🎯 Score: ${user.score} / ${user.maxScore}\n` +
         `✅ Correct: ${user.correct} | ❌ Wrong: ${user.wrong}\n` +
@@ -1153,7 +1153,7 @@ await this.publishLeaderboard(state);
 
       if (message.length + entry.length > 3500) {
         messages.push(message);
-        message = `🏆 ${state.title} RESULT (Continued)\n\n`;
+        message = `🏆 ${state.title} 𝓡𝓔𝓢𝓤𝓛𝓣 (Continued)\n\n`;
       }
 
       message += entry;
