@@ -960,21 +960,24 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
         }).format(new Date(state.startAt));
 
         
+        
         await this.sendGroupMessage(
-          `🌿 AGRIVEDA 🌿\n` +
-          `━━━━━━━━━━━━━━━━━━\n` +
-          `🏆 SOIL SCIENCE | GRAND TEST ALERT\n\n` +
-          `🎯 ${state.title}\n\n` +
-          `📅 Start Time: ${startTime} IST\n` +
-          `📝 Total Questions: ${state.questions.length}\n` +
-          `⏱️ Time: 30 sec (MCQ) | 50 sec (Match the List)\n` +
-          `📊 Marking: +4 Correct | -1 Wrong | 0 Unanswered\n\n` +
-          `📚 TOPICS COVERED\n${state.topics}\n\n` +
-          `━━━━━━━━━━━━━━━━━━\n` +
-          `⏳ TEST STARTS IN 5 MINUTES!\n` +
-          `🔥 Get ready. Give your best!\n` +
-          `💪 ALL THE BEST, AGRIVEDA FAMILY!`
+          `✦ 𝓣𝓗𝓔 𝓟𝓤𝓡𝓢𝓤𝓘𝓣 𝓞𝓕 𝓢𝓒𝓗𝓞𝓛𝓐𝓡𝓛𝓨 𝓓𝓘𝓢𝓣𝓘𝓝𝓒𝓣𝓘𝓞𝓝 ✦\n` +
+          `👑 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 👑\n` +
+          `🏛️ A TRADITION OF KNOWLEDGE · A LEGACY OF EXCELLENCE\n\n` +
+          `📜 𝓣𝓗𝓔 𝓚𝓝𝓞𝓦𝓛𝓔𝓓𝓖𝓔 𝓣𝓡𝓘𝓐𝓛\n` +
+          `✦ ACADEMIC DISPATCH · EDITION 001 ✦\n\n` +
+          `🌿 𝓢𝓞𝓘𝓛 𝓢𝓒𝓘𝓔𝓝𝓒𝓔 🌿\n` +
+          `THE DISCIPLINE UNDER EXAMINATION\n\n` +
+          `📚 THE QUESTION ARCHIVE — ${state.questions.length}\n` +
+          `⏱️ MCQ THINKING WINDOW — 30 SECONDS\n` +
+          `🔗 MATCHING WINDOW — 50 SECONDS\n` +
+          `🏅 SCHOLARSHIP SCALE — +4 / −1\n` +
+          `🕰️ THE ASSEMBLY OF SCHOLARS BEGINS AT ${startTime}\n\n` +
+          `🪶 Let precision be your discipline and knowledge your distinction.\n\n` +
+          `✦ 𝓟𝓡𝓔𝓟𝓐𝓡𝓔 𝓦𝓘𝓣𝓗 𝓟𝓤𝓡𝓟𝓞𝓢𝓔 · 𝓟𝓡𝓞𝓒𝓔𝓔𝓓 𝓦𝓘𝓣𝓗 𝓗𝓞𝓝𝓞𝓤𝓡 ✦`
         );
+
 
 
         state.notified = true;
