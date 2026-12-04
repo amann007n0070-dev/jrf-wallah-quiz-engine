@@ -1131,7 +1131,7 @@ await this.publishLeaderboard(state);
     );
 
 
-        const header =
+    const header =
       `🏆 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 | 𝓕𝓘𝓝𝓐𝓛 𝓡𝓔𝓢𝓤𝓛𝓣 🏆\n` +
       `📚 ${state.title}\n` +
       `━━━━━━━━━━━━━━━━━━\n` +
