@@ -478,11 +478,19 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
                 const oldSession = sessions[userId];
 
         if (oldSession?.status === "running") {
+          const oldPollMap =
+            (await this.ctx.storage.get("practicePollMap")) || {};
+
+          if (oldSession.currentPollId) {
+            delete oldPollMap[oldSession.currentPollId];
+          }
+
           oldSession.status = "stopped";
           oldSession.currentPollId = null;
           sessions[userId] = oldSession;
 
           await this.ctx.storage.put("practiceSessions", sessions);
+          await this.ctx.storage.put("practicePollMap", oldPollMap);
         }
 
         await tg(this.env, "answerCallbackQuery", {
