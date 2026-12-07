@@ -1055,7 +1055,7 @@ await this.publishLeaderboard(state);
   async publishLeaderboard(state) {
     const total = state.questions.length;
 
-    const users = Object.values(state.users || {}).map(user => {
+    const users = Object.entries(state.users || {}).map(([userId, user]) => {
       let correct = 0;
       let wrong = 0;
       let answered = 0;
@@ -1080,6 +1080,7 @@ await this.publishLeaderboard(state);
       const score = positiveMarks - negativeMarks;
 
       return {
+        id: userId,
         name: user.name || "Unknown",
         correct,
         wrong,
