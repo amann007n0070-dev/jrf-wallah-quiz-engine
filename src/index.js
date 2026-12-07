@@ -1100,8 +1100,12 @@ await this.publishLeaderboard(state);
     );
 
     if (!users.length) {
-      await this.sendGroupMessage(
-        `🏁 ${state.title} COMPLETED!\n\nNo student responses were recorded.`
+            await this.sendGroupMessage(
+        `AGRIVEDA · TEST REPORT\n` +
+        `────────────────────\n\n` +
+        `SUBJECT · ${state.topics || state.title}\n` +
+        `TEST COMPLETED\n\n` +
+        `No student responses were recorded.`
       );
       return;
     }
