@@ -1109,20 +1109,20 @@ await this.publishLeaderboard(state);
     const champion = users[0];
 
    
-    await this.sendGroupMessage(
-      `🏆🌟 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝 🌟🏆\n` +
-      `━━━━━━━━━━━━━━━━━━\n\n` +
-      `🥇 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝 𝓞𝓕 𝓣𝓗𝓔 𝓣𝓔𝓢𝓣\n\n` +
-      `👑 ${champion.name}\n\n` +
-      `🏅 RANK: 1st\n` +
-      `📚 ${state.title}\n` +
-      `🎯 FINAL SCORE: ${champion.score} / ${champion.maxScore}\n` +
-      `✅ Correct: ${champion.correct}\n` +
-      `❌ Wrong: ${champion.wrong}\n` +
-      `➖ Unanswered: ${champion.unanswered}\n\n` +
-      `━━━━━━━━━━━━━━━━━━\n` +
-      `🎉 𝓒𝓞𝓝𝓖𝓡𝓐𝓣𝓤𝓛𝓐𝓣𝓘𝓞𝓝𝓢, 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝!\n` +
-      `💚 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 𝓕𝓐𝓜𝓘𝓛𝓨 𝓘𝓢 𝓟𝓡𝓞𝓤𝓓 𝓞𝓕 𝓨𝓞𝓤!`
+        await this.sendGroupMessage(
+      `AGRIVEDA · PERFORMANCE REPORT\n` +
+      `────────────────────\n\n` +
+      `SUBJECT · ${state.topics || state.title}\n` +
+      `TEST COMPLETED\n\n` +
+      `🥇 ${champion.name}\n` +
+      `FINAL RANK · 1st\n\n` +
+      `FINAL SCORE · ${champion.score} / ${champion.maxScore}\n` +
+      `ACCURACY · ${((champion.correct / total) * 100).toFixed(1)}%\n\n` +
+      `Correct · ${champion.correct}\n` +
+      `Incorrect · ${champion.wrong}\n` +
+      `Unattempted · ${champion.unanswered}\n\n` +
+      `────────────────────\n` +
+      `Congratulations, Champion.`
     );
 
 
