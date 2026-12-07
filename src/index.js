@@ -1126,13 +1126,15 @@ await this.publishLeaderboard(state);
     );
 
 
-    const header =
-      `🏆 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 | 𝓕𝓘𝓝𝓐𝓛 𝓡𝓔𝓢𝓤𝓛𝓣 🏆\n` +
-      `📚 ${state.title}\n` +
-      `━━━━━━━━━━━━━━━━━━\n` +
-      `📝 Total Questions: ${total}\n` +
-      `👥 Total Participants: ${users.length}\n` +
-      `📊 Marking: +4 correct | −1 wrong | 0 unanswered\n\n`;
+        const header =
+      `AGRIVEDA · FINAL LEADERBOARD\n` +
+      `────────────────────\n` +
+      `SUBJECT · ${state.topics || state.title}\n\n` +
+      `TEST SUMMARY\n` +
+      `Questions · ${total}\n` +
+      `Participants · ${users.length}\n` +
+      `Marking · +4 / −1\n\n` +
+      `RANKINGS\n\n`;
 
     const messages = [];
     let message = header;
