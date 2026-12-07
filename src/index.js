@@ -475,12 +475,14 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
         const sessions =
           (await this.ctx.storage.get("practiceSessions")) || {};
 
-        if (sessions[userId]?.status === "running") {
-          await tg(this.env, "answerCallbackQuery", {
-            callback_query_id: query.id,
-            text: "Complete your active practice quiz first."
-          });
-          return reply({ ok: true });
+                const oldSession = sessions[userId];
+
+        if (oldSession?.status === "running") {
+          oldSession.status = "stopped";
+          oldSession.currentPollId = null;
+          sessions[userId] = oldSession;
+
+          await this.ctx.storage.put("practiceSessions", sessions);
         }
 
         await tg(this.env, "answerCallbackQuery", {
