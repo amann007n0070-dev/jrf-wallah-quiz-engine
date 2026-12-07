@@ -1170,5 +1170,31 @@ await this.publishLeaderboard(state);
     for (const part of messages) {
       await this.sendGroupMessage(part);
     }
+        for (let index = 0; index < users.length; index++) {
+      const user = users[index];
+      const accuracy = ((user.correct / total) * 100).toFixed(1);
+
+      const personalResult =
+        `AGRIVEDA · YOUR RESULT\n` +
+        `────────────────────\n\n` +
+        `SUBJECT · ${state.topics || state.title}\n` +
+        `RANK · ${index + 1} / ${users.length}\n\n` +
+        `SCORE · ${user.score} / ${user.maxScore}\n` +
+        `ACCURACY · ${accuracy}%\n\n` +
+        `Correct · ${user.correct}\n` +
+        `Incorrect · ${user.wrong}\n` +
+        `Unattempted · ${user.unanswered}\n\n` +
+        `────────────────────\n` +
+        `AGRIVEDA · Academic Excellence`;
+
+      try {
+        await tg(this.env, "sendMessage", {
+          chat_id: user.id,
+          text: personalResult
+        });
+      } catch (error) {
+        // Continue if a participant cannot receive private messages.
+      }
+    }
   }
 }
