@@ -962,21 +962,16 @@ const quiz = quizzes.find(item => quizToken(item) === selectedQuizKey);
         
         
         await this.sendGroupMessage(
-          `✦ 𝓣𝓗𝓔 𝓟𝓤𝓡𝓢𝓤𝓘𝓣 𝓞𝓕 𝓢𝓒𝓗𝓞𝓛𝓐𝓡𝓛𝓨 𝓓𝓘𝓢𝓣𝓘𝓝𝓒𝓣𝓘𝓞𝓝 ✦\n` +
-          `👑 𝓐𝓖𝓡𝓘𝓥𝓔𝓓𝓐 👑\n` +
-          `🏛️ A TRADITION OF KNOWLEDGE · A LEGACY OF EXCELLENCE\n\n` +
-          `📜 𝓣𝓗𝓔 𝓚𝓝𝓞𝓦𝓛𝓔𝓓𝓖𝓔 𝓣𝓡𝓘𝓐𝓛\n` +
-          `✦ ACADEMIC DISPATCH · EDITION 001 ✦\n\n` +
-          `🌿 𝓢𝓞𝓘𝓛 𝓢𝓒𝓘𝓔𝓝𝓒𝓔 🌿\n` +
-          `THE DISCIPLINE UNDER EXAMINATION\n\n` +
-          `📚 THE QUESTION ARCHIVE — ${state.questions.length}\n` +
-          `⏱️ MCQ THINKING WINDOW — 30 SECONDS\n` +
-          `🔗 MATCHING WINDOW — 50 SECONDS\n` +
-          `🏅 SCHOLARSHIP SCALE — +4 / −1\n` +
-          `🕰️ THE ASSEMBLY OF SCHOLARS BEGINS AT ${startTime}\n\n` +
-          `🪶 Let precision be your discipline and knowledge your distinction.\n\n` +
-          `✦ 𝓟𝓡𝓔𝓟𝓐𝓡𝓔 𝓦𝓘𝓣𝓗 𝓟𝓤𝓡𝓟𝓞𝓢𝓔 · 𝓟𝓡𝓞𝓒𝓔𝓔𝓓 𝓦𝓘𝓣𝓗 𝓗𝓞𝓝𝓞𝓤𝓡 ✦`
-        );
+  `AGRIVEDA\n` +
+  `ACADEMIC SERIES · 001\n\n` +
+  `TODAY'S KNOWLEDGE TRIAL\n` +
+  `${state.topics || state.title}\n` +
+  `ICAR JRF · SUBJECT-WISE PRACTICE\n\n` +
+  `LIVE QUIZ · ${state.questions.length} QUESTIONS\n` +
+  `30 SEC / QUESTION · MATCH: 50 SEC\n\n` +
+  `STARTS AT ${startTime}\n\n` +
+  `Test your knowledge. Measure your progress.`
+);
 
 
 
