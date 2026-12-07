@@ -1140,13 +1140,14 @@ await this.publishLeaderboard(state);
     let message = header;
 
     users.forEach((user, index) => {
-      const entry =
-        `${index === 0 ? "🥇 1st 𝓡𝓐𝓝𝓚 | 𝓒𝓗𝓐𝓜𝓟𝓘𝓞𝓝" : `${index + 1}. 𝓡𝓐𝓝𝓚`}\n` +
-        `👤 ${user.name}\n` +
-        `🎯 Score: ${user.score} / ${user.maxScore}\n` +
-        `✅ Correct: ${user.correct} | ❌ Wrong: ${user.wrong}\n` +
-        `➖ Unanswered: ${user.unanswered}\n` +
-        `➕ Marks: +${user.positiveMarks} | ➖ Negative: −${user.negativeMarks}\n\n`;
+            const entry =
+        `${index === 0 ? "🥇 RANK 1 · CHAMPION" : `RANK ${index + 1}`}\n` +
+        `${user.name}\n` +
+        `Score · ${user.score} / ${user.maxScore}\n` +
+        `Accuracy · ${((user.correct / total) * 100).toFixed(1)}%\n` +
+        `Correct · ${user.correct}  |  Wrong · ${user.wrong}\n` +
+        `Unattempted · ${user.unanswered}\n` +
+        `Positive · +${user.positiveMarks}  |  Negative · −${user.negativeMarks}\n\n`;
 
       if (message.length + entry.length > 3500) {
         messages.push(message);
