@@ -1151,7 +1151,10 @@ await this.publishLeaderboard(state);
 
       if (message.length + entry.length > 3500) {
         messages.push(message);
-        message = `🏆 ${state.title} 𝓡𝓔𝓢𝓤𝓛𝓣 (Continued)\n\n`;
+                message =
+          `AGRIVEDA · FINAL LEADERBOARD\n` +
+          `SUBJECT · ${state.topics || state.title}\n` +
+          `RANKINGS · CONTINUED\n\n`;
       }
 
       message += entry;
