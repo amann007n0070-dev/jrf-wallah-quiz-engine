@@ -263,12 +263,12 @@ export class QuizEngine extends DurableObject {
     const data = await response.json();
 
     if (
-      !data.ok ||
-      !Array.isArray(data.questions) ||
-      data.questions.length !== 50
-    ) {
-      throw new Error(data.error || "Question API must return 50 questions");
-    }
+  !data.ok ||
+  !Array.isArray(data.questions) ||
+  data.questions.length === 0
+) {
+  throw new Error(data.error || "Question API must return at least one question");
+}
 
     return data.questions.map((q, i) => {
       if (
